@@ -26,7 +26,7 @@ public class VehiculeService implements IVehiculeService {
     }
 
     @Override
-    public Vehicule updateVehicule(Vehicule vehicule) {
+    public Vehicule updateVehicule( Long id,Vehicule vehicule) {
         return iVehiculeRepository.save(vehicule);
     }
 

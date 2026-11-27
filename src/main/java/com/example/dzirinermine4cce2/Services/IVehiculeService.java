@@ -12,7 +12,7 @@ public interface IVehiculeService {
 
     Vehicule getVehicule(long id);
 
-    Vehicule updateVehicule(Vehicule vehicule);
+    Vehicule updateVehicule(Long id,Vehicule vehicule);
 
     void deleteVehicule(long id);
 

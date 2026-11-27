@@ -1,5 +1,7 @@
 package com.example.dzirinermine4cce2.Domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -33,6 +35,7 @@ public class Vehicule {
 
     @Enumerated(value = EnumType.STRING)
     StatutVehicule statut;
+    @JsonBackReference
     @ManyToOne
     Agence agence;
     @ManyToMany

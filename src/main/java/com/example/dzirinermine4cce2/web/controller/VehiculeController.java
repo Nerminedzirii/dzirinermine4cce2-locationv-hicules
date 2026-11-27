@@ -1,47 +1,91 @@
+
 package com.example.dzirinermine4cce2.web.controller;
 
 import com.example.dzirinermine4cce2.Domain.Vehicule;
+import com.example.dzirinermine4cce2.web.dto.VehiculeDTO;
+import com.example.dzirinermine4cce2.Services.IVehiculeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import com.example.dzirinermine4cce2.Services.IVehiculeService;
 
 import java.util.List;
-@Tag(name="VehiculeNermine", description = "Gestion: vehicule")
+
+@Tag(name = "VehiculeNermine", description = "Gestion: vehicule")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/vehicules")
 public class VehiculeController {
-    private final IVehiculeService IVehiculeService;
-    private final IVehiculeService iVehiculeService;
 
-    @PostMapping("add")
+    private final IVehiculeService vehiculeService;
+
+    @PostMapping("/add")
     @Operation(summary = "Ajouter un véhicule")
     public Vehicule createVehicule(@RequestBody Vehicule vehicule) {
-        return IVehiculeService.addVehicule(vehicule);
+        return vehiculeService.addVehicule(vehicule);
     }
-    @GetMapping ("{id}")
+
+    @GetMapping("/{id}")
     @Operation(summary = "Afficher un véhicule par son ID")
-    Vehicule getVehicule (@PathVariable Long id){
-        return IVehiculeService.getVehicule(id);
+    public Vehicule getVehicule(@PathVariable Long id) {
+        return vehiculeService.getVehicule(id);
     }
-    @PutMapping("{id}")
+
+    @Operation(summary = "Récupérer un véhicule par id (DTO)")
+    @GetMapping("/{id}/dto")
+    public VehiculeDTO getVehiculeDto(@PathVariable Long id) {
+        return vehiculeService.getVehiculeDto(id);
+    }
+
+    @PutMapping("/{id}")
     @Operation(summary = "Modifier un véhicule")
     public Vehicule modifierVehicule(
             @PathVariable Long id,
             @RequestBody Vehicule vehicule) {
-
-        return IVehiculeService.updateVehicule(id, vehicule);
+        vehicule.setIdVehicule(id);
+        return vehiculeService.updateVehicule(vehicule);
     }
 
-    @DeleteMapping ("{id}")
+    @DeleteMapping("/{id}")
     @Operation(summary = "Supprimer un véhicule")
-    void supprimerVehicule (@PathVariable Long id){
-        iVehiculeService.deleteVehicule(id);}
+    public void supprimerVehicule(@PathVariable Long id) {
+        vehiculeService.deleteVehicule(id);
+    }
+
     @GetMapping
-    List<Vehicule> afficherVehicules(){
-        return IVehiculeService.getAll();
+    public List<Vehicule> afficherVehicules() {
+        return vehiculeService.getAll();
+    }
+
+    @Operation(summary = "Affecter un véhicule à une agence")
+    @PutMapping("/{idVehicule}/assign-to-agence/{idAgence}")
+    public Vehicule assignToAgence(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idAgence) {
+        return vehiculeService.assignToAgence(idVehicule, idAgence);
+    }
+
+    @Operation(summary = "Désaffecter un véhicule d'une agence")
+    @PutMapping("/{idVehicule}/unassign-to-agence/{idAgence}")
+    public Vehicule unassignToAgence(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idAgence) {
+        return vehiculeService.unassignToAgence(idVehicule, idAgence);
+    }
+
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @PutMapping("/{idVehicule}/assign-equipement/{idEquipement}")
+    public Vehicule assignEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return vehiculeService.assignEquipementToVehicule(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Désaffecter un équipement d'un véhicule")
+    @PutMapping("/{idVehicule}/unassign-equipement/{idEquipement}")
+    public Vehicule unassignEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return vehiculeService.unassignEquipementFromVehicule(idVehicule, idEquipement);
     }
 }
-

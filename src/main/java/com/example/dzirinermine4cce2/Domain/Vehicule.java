@@ -7,6 +7,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -32,13 +33,17 @@ public class Vehicule {
     CategorieVehicule categorie;
 
     BigDecimal tarifJournalier;
-
+    @ManyToOne
+    @JoinColumn(name = "agence_id")
+    @JsonBackReference
+    Agence agence;
     @Enumerated(value = EnumType.STRING)
     StatutVehicule statut;
-    @JsonBackReference
-    @ManyToOne
-    Agence agence;
-    @ManyToMany
-    Set<Equipement> equipements;
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(name = "vehicule_equipement",
+            joinColumns = @JoinColumn(name = "vehicule_id"),
+            inverseJoinColumns = @JoinColumn(name = "equipement_id"))
+    @Builder.Default
+    Set<Equipement> equipements = new HashSet<>();
 
 }

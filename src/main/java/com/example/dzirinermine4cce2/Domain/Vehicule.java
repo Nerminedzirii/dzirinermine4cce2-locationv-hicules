@@ -45,5 +45,6 @@ public class Vehicule {
             inverseJoinColumns = @JoinColumn(name = "equipement_id"))
     @Builder.Default
     Set<Equipement> equipements = new HashSet<>();
-
+    @OneToMany(mappedBy = "vehicule")
+    List<Reservation> reservations;
 }

@@ -1,7 +1,10 @@
 
 package com.example.dzirinermine4cce2.web.controller;
 
+import com.example.dzirinermine4cce2.Domain.CategorieVehicule;
 import com.example.dzirinermine4cce2.Domain.Vehicule;
+import com.example.dzirinermine4cce2.Services.IReservationService;
+import com.example.dzirinermine4cce2.Services.Impls.VehiculeService;
 import com.example.dzirinermine4cce2.web.dto.VehiculeDTO;
 import com.example.dzirinermine4cce2.Services.IVehiculeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "VehiculeNermine", description = "Gestion: vehicule")
@@ -88,4 +92,21 @@ public class VehiculeController {
             @PathVariable Long idEquipement) {
         return vehiculeService.unassignEquipementFromVehicule(idVehicule, idEquipement);
     }
+    @GetMapping("/listerVehiculesCategorie/{categorie}")
+    public List<Vehicule> listerVehiculesCategorie(
+            @PathVariable CategorieVehicule categorie) {
+
+        return vehiculeService.afficherVehiculesParCategorie(categorie);
+    }
+    @GetMapping("/listerVehiculesParTarif/{categorie}")
+    public List<Vehicule> listerVehiculesParTarif(
+            @PathVariable CategorieVehicule categorie,
+            @RequestParam BigDecimal min,
+            @RequestParam BigDecimal max) {
+
+        return vehiculeService.listerVehiculesParCatgorieTarif(
+                categorie, min, max);
+
+    }
+
 }

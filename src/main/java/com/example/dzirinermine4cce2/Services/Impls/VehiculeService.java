@@ -1,6 +1,7 @@
 package com.example.dzirinermine4cce2.Services.Impls;
 
 import com.example.dzirinermine4cce2.Domain.Agence;
+import com.example.dzirinermine4cce2.Domain.CategorieVehicule;
 import com.example.dzirinermine4cce2.Domain.Equipement;
 import com.example.dzirinermine4cce2.Domain.Vehicule;
 import com.example.dzirinermine4cce2.Repository.IAgenceRepository;
@@ -13,6 +14,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
@@ -137,6 +139,24 @@ public class VehiculeService implements IVehiculeService {
         );
         return IVehiculeRepository.save(vehicule);
     }
+    @Override
+        public List<Vehicule> afficherVehiculesParCategorie(
+                CategorieVehicule categorie) {
+
+            return IVehiculeRepository.findByCategorie(categorie);
+        }
+
+
+    @Override
+    public List<Vehicule> listerVehiculesParCatgorieTarif(
+            CategorieVehicule categorie,
+            BigDecimal min,
+            BigDecimal max) {
+
+        return IVehiculeRepository.findByCategorieAndTarifJournalierBetween(
+                categorie, min, max);
+    }
+
 
 
 

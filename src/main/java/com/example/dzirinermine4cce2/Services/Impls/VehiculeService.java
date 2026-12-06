@@ -1,20 +1,19 @@
 package com.example.dzirinermine4cce2.Services.Impls;
 
-import com.example.dzirinermine4cce2.Domain.Agence;
-import com.example.dzirinermine4cce2.Domain.CategorieVehicule;
-import com.example.dzirinermine4cce2.Domain.Equipement;
-import com.example.dzirinermine4cce2.Domain.Vehicule;
+import com.example.dzirinermine4cce2.Domain.*;
 import com.example.dzirinermine4cce2.Repository.IAgenceRepository;
 import com.example.dzirinermine4cce2.Repository.IEquipementRepository;
 import com.example.dzirinermine4cce2.Repository.IVehiculeRepository;
 import com.example.dzirinermine4cce2.Services.IVehiculeService;
-import com.example.dzirinermine4cce2.web.dto.VehiculeDTO;
+import com.example.dzirinermine4cce2.web.dto.*;
 import com.example.dzirinermine4cce2.web.mapper.VehiculeMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
@@ -157,9 +156,99 @@ public class VehiculeService implements IVehiculeService {
                 categorie, min, max);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public VehiculeResponseDTO findById(Long id) {
+        Vehicule v = IVehiculeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Vehicule introuvable: " + id));
+        return vehiculeMapper.toDtoResponse(v);
+    }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAll() {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findAll());
+    }
 
+    @Override
+    @Transactional
+    public VehiculeResponseDTO create(VehiculeRequestDTO dto) {
+        Vehicule vehicule = vehiculeMapper.toEntityRequest(dto);
+        Agence agence = iAgenceRepository.findById(dto.agenceId())
+                .orElseThrow(() -> new EntityNotFoundException("Agence introuvable: " + dto.agenceId()));
+        vehicule.setAgence(agence);
+        return vehiculeMapper.toDtoResponse(IVehiculeRepository.save(vehicule));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByMarque(String marque) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByMarque(marque));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategorieAndStatut(CategorieVehicule c, StatutVehicule s) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByCategorieAndStatut(c, s));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByTarifEntre(BigDecimal min, BigDecimal max) {
+        return vehiculeMapper.toResumeDtoList(
+                IVehiculeRepository.findByTarifJournalierBetweenOrderByTarifJournalierAsc(min, max));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByModeleContenant(String motCle) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByModeleContainingIgnoreCase(motCle));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByCategories(List<CategorieVehicule> categories) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByCategorieIn(categories));
+    }
+    @Override @Transactional(readOnly = true)
+    public boolean existsByImmatriculation(String immatriculation) {
+        return IVehiculeRepository.existsByImmatriculation(immatriculation);
+    }
+    @Override @Transactional(readOnly = true)
+    public long countByStatut(StatutVehicule statut) {
+        return IVehiculeRepository.countByStatut(statut);
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findTroisMoinsChers() {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findTop3ByOrderByTarifJournalierAsc());
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByAgence(Long agenceId) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByAgence_IdAgence(agenceId));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findSansAgence() {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByAgenceIsNull());
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByVilleAgence(String ville) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByVilleAgence(ville));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByEquipement(String libelle) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findByEquipement(libelle));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findAvecAuMoinsNEquipements(n));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findReservesParClient(Long clientId) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findReservesParClient(clientId));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findJamaisReserves());
+    }
+    @Override @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date) {
+        return vehiculeMapper.toResumeDtoList(IVehiculeRepository.findEnMaintenanceLe(date));
+    }
+    @Override @Transactional(readOnly = true)
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return IVehiculeRepository.compterParAgence();
 
+    }
     //@Override
     //public VehiculeDTO toDto(Vehicule vehicule) {
         //VehiculeDTO dto = new VehiculeDTO();
